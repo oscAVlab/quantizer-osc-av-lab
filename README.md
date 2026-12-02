@@ -1,5 +1,7 @@
 # QuantiZer osc[AV]lab — firmware propio (2026-11-12)
 
+**Manual de uso:** https://oscavlab.github.io/quantizer-osc-av-lab/
+
 Firmware propio para el Tiptop QuantiZer (PIC32MX250F128D). Se flashea con un USB FAT32 (MBR) con `image.hex` en la raíz, encendiendo con C apretada.
 **Versión actual: v0.6.2** → `versiones/multimodo-v0.6.2/image.hex`. Manual en línea: https://claude.ai/artifact/Qa3vWLaxGNGpSuNUt9dq9P
 

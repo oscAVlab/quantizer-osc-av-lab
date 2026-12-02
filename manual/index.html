@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manual osc[AV]lab</title>
+<link rel="icon" href="logo-oscavlab.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono:wght@400;500&display=swap">
+<style>
+/* Manual osc[AV]lab — lee manual.json y muestra los .md del repo. Paleta V_2026. */
+:root{
+  --paper:#F4F1EA; --paper-soft:#ECE8DF; --ink:#0D0D0C; --ink-soft:#26241F;
+  --turq:#00B3A4; --turq-deep:#007A6F; --turq-soft:#A8E6DF; --mute:#7A766D;
+  --bg:var(--ink); --bg-2:#151513; --bg-3:#1d1c19; --fg:#ECE9E1; --fg-dim:#9b978d; --line:#2c2a25; --acc:var(--turq); --code:#1a1916;
+}
+:root[data-theme="light"]{ --bg:var(--paper); --bg-2:var(--paper-soft); --bg-3:#e2ddd1; --fg:var(--ink); --fg-dim:var(--mute); --line:#d6d0c2; --acc:var(--turq-deep); --code:#e8e3d7; }
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:var(--paper); --bg-2:var(--paper-soft); --bg-3:#e2ddd1; --fg:var(--ink); --fg-dim:var(--mute); --line:#d6d0c2; --acc:var(--turq-deep); --code:#e8e3d7; } }
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 Roboto,system-ui,sans-serif}
+a{color:var(--acc)}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:10px 20px;background:var(--bg);border-bottom:1px solid var(--line)}
+header img{height:30px}
+:root[data-theme="light"] header img{filter:invert(1) hue-rotate(180deg)}
+@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]) header img{filter:invert(1) hue-rotate(180deg)} }
+header .t{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+header .t b{font-weight:500;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .t span{font:12px "Roboto Mono",monospace;color:var(--fg-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .sp{flex:1}
+header .z{font-size:20px;color:var(--acc);font-weight:300}
+header button,header a.b{background:none;border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:5px 10px;font:13px Roboto,sans-serif;cursor:pointer;text-decoration:none}
+header button:hover,header a.b:hover{border-color:var(--acc)}
+#menu{display:none}
+.wrap{display:grid;grid-template-columns:280px minmax(0,1fr);max-width:1280px;margin:0 auto}
+nav{position:sticky;top:51px;height:calc(100vh - 51px);overflow:auto;padding:18px 14px 40px 20px;border-right:1px solid var(--line)}
+nav input{width:100%;padding:8px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg-2);color:var(--fg);font:14px Roboto,sans-serif}
+nav input:focus{outline:none;border-color:var(--acc)}
+nav .docs{margin:14px 0 10px;display:flex;flex-direction:column;gap:2px}
+nav .docs a{display:block;padding:6px 10px;border-radius:6px;color:var(--fg);text-decoration:none;font-weight:500}
+nav .docs a.on{background:var(--bg-3);box-shadow:inset 3px 0 0 var(--acc)}
+nav .toc a{display:block;padding:3px 10px;color:var(--fg-dim);text-decoration:none;font-size:14px;line-height:1.35}
+nav .toc a.h3{padding-left:24px;font-size:13px}
+nav .toc a:hover,nav .toc a.vis{color:var(--fg)}
+nav .res a{display:block;padding:6px 10px;border-radius:6px;text-decoration:none;color:var(--fg);font-size:14px}
+nav .res a small{display:block;color:var(--fg-dim);font-size:12px}
+nav .res a:hover{background:var(--bg-3)}
+nav .vacio{color:var(--fg-dim);font-size:14px;padding:6px 10px}
+main{padding:28px 40px 120px;min-width:0}
+main h1{font-weight:300;font-size:34px;line-height:1.2;margin:.2em 0 .6em}
+main h2{font-weight:500;font-size:23px;margin:2em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
+main h3{font-weight:500;font-size:18px;margin:1.6em 0 .4em}
+main h1,main h2,main h3{scroll-margin-top:70px}
+main code{font:14px "Roboto Mono",monospace;background:var(--code);padding:1px 5px;border-radius:4px}
+main pre{position:relative;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow:auto}
+main pre code{background:none;padding:0;font-size:13.5px;line-height:1.55}
+main pre button{position:absolute;top:6px;right:6px;opacity:.75;background:var(--bg-3);border:1px solid var(--line);color:var(--fg);border-radius:5px;font:12px Roboto,sans-serif;padding:3px 8px;cursor:pointer}
+main pre button:hover{opacity:1;border-color:var(--acc)}
+main table{border-collapse:collapse;width:100%;display:block;overflow:auto;font-size:14.5px;margin:1em 0}
+main th,main td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+main th{background:var(--bg-2);font-weight:500}
+main blockquote{margin:1em 0;padding:4px 16px;border-left:3px solid var(--acc);background:var(--bg-2);border-radius:0 6px 6px 0}
+main img{max-width:100%;border-radius:8px;border:1px solid var(--line)}
+main hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+main mark{background:var(--turq-soft);color:var(--ink);border-radius:3px}
+.pie{margin-top:60px;color:var(--fg-dim);font-size:13px;display:flex;gap:12px;flex-wrap:wrap}
+@media (max-width:860px){
+  .wrap{grid-template-columns:1fr}
+  #menu{display:inline-block}
+  nav{display:none;position:fixed;inset:51px 0 0 0;height:auto;background:var(--bg);z-index:4;border:0;padding:16px}
+  body.nav nav{display:block}
+  main{padding:20px 16px 100px}
+  main h1{font-size:28px}
+  header{padding:10px 16px;gap:10px}
+  header .z{display:none}
+  header img{height:24px}
+  header a.b{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <button id="menu" aria-label="Índice">☰</button>
+  <img src="logo-oscavlab.png" alt="osc[AV]lab">
+  <div class="t"><b id="titulo">Manual</b><span id="sub"></span></div>
+  <div class="sp"></div>
+  <span class="z" title="ž">ž</span>
+  <button id="tema" title="Claro / oscuro" aria-label="Claro / oscuro"><svg width="14" height="14" viewBox="0 0 16 16" style="vertical-align:-2px"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+  <a class="b" id="repo" href="#" target="_blank" rel="noopener">GitHub</a>
+</header>
+<div class="wrap">
+  <nav>
+    <input id="buscar" type="search" placeholder="Buscar en el manual…" autocomplete="off">
+    <div class="docs" id="docs"></div>
+    <div class="toc" id="toc"></div>
+    <div class="res" id="res" hidden></div>
+  </nav>
+  <main id="main"><p style="color:var(--fg-dim)">Cargando…</p></main>
+</div>
+<script src="marked.min.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  let cfg=null, textos={}, actual=null;
+
+  // tema claro/oscuro (recordado por navegador)
+  try{const t=localStorage.getItem('oscavlab-tema'); if(t) document.documentElement.dataset.theme=t;}catch(e){}
+  $('#tema').onclick=()=>{
+    const r=document.documentElement, oscuro=r.dataset.theme? r.dataset.theme==='dark' : !matchMedia('(prefers-color-scheme: light)').matches;
+    r.dataset.theme=oscuro?'light':'dark';
+    try{localStorage.setItem('oscavlab-tema',r.dataset.theme);}catch(e){}
+  };
+  $('#menu').onclick=()=>document.body.classList.toggle('nav');
+
+  // mismas anclas que GitHub: minúsculas, sin signos, espacios -> guiones
+  const slug=s=>s.trim().toLowerCase().replace(/[^\p{L}\p{N}\p{M} _-]/gu,'').replace(/ /g,'-');
+  const dir=p=>p.includes('/')?p.slice(0,p.lastIndexOf('/')+1):'';
+
+  function render(id, ancla){
+    const d=cfg.docs.find(x=>x.id===id)||cfg.docs[0]; actual=d;
+    const html=marked.parse(textos[d.id]||'*(no se pudo cargar '+d.archivo+')*');
+    const m=$('#main'); m.innerHTML=html;
+    // rutas relativas de imágenes y enlaces: relativas al .md
+    const base=dir(d.archivo);
+    m.querySelectorAll('img[src]').forEach(i=>{const s=i.getAttribute('src'); if(!/^(https?:|data:|\/)/.test(s)) i.src=base+s;});
+    m.querySelectorAll('a[href]').forEach(a=>{
+      const h=a.getAttribute('href');
+      if(/^https?:/.test(h)){a.target='_blank';a.rel='noopener';return;}
+      if(h.startsWith('#')) {a.setAttribute('href','#'+d.id+'/'+h.slice(1));return;}
+      const otro=cfg.docs.find(x=>x.archivo.endsWith(h.split('#')[0].replace(/^\.\//,'')));
+      if(otro) a.setAttribute('href','#'+otro.id);
+      else if(cfg.repo) {a.href=cfg.repo+'/blob/'+(cfg.rama||'main')+'/'+base+h;a.target='_blank';}
+    });
+    // botón copiar en cada bloque de código (comandos de instalación)
+    m.querySelectorAll('pre').forEach(p=>{
+      const b=document.createElement('button'); b.textContent='Copiar';
+      b.onclick=()=>{navigator.clipboard.writeText(p.innerText.replace(/Copiar$|Copiado$/,'').trim()).then(()=>{b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar',1400);});};
+      p.appendChild(b);
+    });
+    // índice
+    const toc=$('#toc'); toc.innerHTML='';
+    m.querySelectorAll('h2,h3').forEach(h=>{
+      h.id=slug(h.textContent);
+      const a=document.createElement('a'); a.href='#'+d.id+'/'+h.id; a.textContent=h.textContent; a.className=h.tagName.toLowerCase(); toc.appendChild(a);
+    });
+    m.insertAdjacentHTML('beforeend','<div class="pie"><span>osc[AV]lab · '+(cfg.titulo||'')+' '+(cfg.version||'')+'</span><span>ž</span></div>');
+    document.querySelectorAll('#docs a').forEach(a=>a.classList.toggle('on',a.dataset.id===d.id));
+    document.title=(d.titulo?d.titulo+' · ':'')+cfg.titulo;
+    if(ancla){const e=document.getElementById(ancla); if(e) e.scrollIntoView();} else window.scrollTo(0,0);
+    document.body.classList.remove('nav');
+  }
+
+  function ruta(){
+    const h=decodeURIComponent(location.hash.slice(1)); const [id,ancla]=h.split('/');
+    render(cfg.docs.some(x=>x.id===id)?id:cfg.docs[0].id, ancla);
+  }
+
+  // búsqueda en todos los documentos
+  $('#buscar').addEventListener('input',e=>{
+    const q=e.target.value.trim().toLowerCase(), res=$('#res');
+    $('#toc').hidden=!!q; res.hidden=!q; if(!q) return;
+    const out=[];
+    cfg.docs.forEach(d=>{
+      let seccion='', sid='';
+      (textos[d.id]||'').split('\n').forEach(l=>{
+        const h=l.match(/^#{1,3}\s+(.*)/); if(h){seccion=h[1].replace(/[*`_]/g,'');sid=slug(seccion);}
+        if(out.length<40 && l.toLowerCase().includes(q) && !out.some(o=>o.d===d&&o.sid===sid))
+          out.push({d,sid,seccion,linea:l.replace(/[#*`_>|]/g,' ').trim()});
+      });
+    });
+    res.innerHTML=out.length?'':'<div class="vacio">Nada encontrado.</div>';
+    out.forEach(o=>{const a=document.createElement('a'); a.href='#'+o.d.id+(o.sid?'/'+o.sid:''); a.innerHTML=(o.seccion||o.d.titulo).replace(/</g,'&lt;')+'<small></small>'; a.querySelector('small').textContent=o.d.titulo+' · '+o.linea.slice(0,90); res.appendChild(a);});
+  });
+
+  fetch('manual.json').then(r=>r.json()).then(async c=>{
+    cfg=c;
+    $('#titulo').textContent=c.titulo; $('#sub').textContent=[c.subtitulo,c.version].filter(Boolean).join(' · ');
+    if(c.repo) $('#repo').href=c.repo; else $('#repo').hidden=true;
+    const docs=$('#docs');
+    c.docs.forEach(d=>{const a=document.createElement('a'); a.href='#'+d.id; a.dataset.id=d.id; a.textContent=d.titulo; docs.appendChild(a);});
+    await Promise.all(c.docs.map(d=>fetch(d.archivo).then(r=>r.ok?r.text():'').then(t=>textos[d.id]=t).catch(()=>{})));
+    window.addEventListener('hashchange',ruta); ruta();
+  }).catch(e=>{$('#main').innerHTML='<p>No se pudo abrir el manual ('+String(e&&e.message||e).replace(/</g,'&lt;')+').</p>';});
+})();
+</script>
+</body>
+</html>
