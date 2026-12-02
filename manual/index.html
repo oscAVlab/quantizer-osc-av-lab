@@ -2,184 +2,354 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Manual osc[AV]lab</title>
-<link rel="icon" href="logo-oscavlab.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>QuantiZer osc[AV]lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-/* Manual osc[AV]lab — lee manual.json y muestra los .md del repo. Paleta V_2026. */
-:root{
-  --paper:#F4F1EA; --paper-soft:#ECE8DF; --ink:#0D0D0C; --ink-soft:#26241F;
-  --turq:#00B3A4; --turq-deep:#007A6F; --turq-soft:#A8E6DF; --mute:#7A766D;
-  --bg:var(--ink); --bg-2:#151513; --bg-3:#1d1c19; --fg:#ECE9E1; --fg-dim:#9b978d; --line:#2c2a25; --acc:var(--turq); --code:#1a1916;
+/* Panel del QuantiZer a la izquierda (fijo al hacer scroll), temas, acciones y ficha a la derecha; en móvil se apilan. */
+:root {
+  --panel: #141516; --panel-2: #1d1f21; --ink: #e9ece9; --ink-dim: #9aa3a0; --line: #2c3033;
+  --red: #d2443f; --turq: #00B3A4; --glow: #ffcf4a; --bg: #0d0e0f; --oled: #8fd8ff; --oled-bg: #05080b;
+  --f-display: "Chakra Petch", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
 }
-:root[data-theme="light"]{ --bg:var(--paper); --bg-2:var(--paper-soft); --bg-3:#e2ddd1; --fg:var(--ink); --fg-dim:var(--mute); --line:#d6d0c2; --acc:var(--turq-deep); --code:#e8e3d7; }
-@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){ --bg:var(--paper); --bg-2:var(--paper-soft); --bg-3:#e2ddd1; --fg:var(--ink); --fg-dim:var(--mute); --line:#d6d0c2; --acc:var(--turq-deep); --code:#e8e3d7; } }
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 Roboto,system-ui,sans-serif}
-a{color:var(--acc)}
-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:10px 20px;background:var(--bg);border-bottom:1px solid var(--line)}
-header img{height:30px}
-:root[data-theme="light"] header img{filter:invert(1) hue-rotate(180deg)}
-@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]) header img{filter:invert(1) hue-rotate(180deg)} }
-header .t{display:flex;flex-direction:column;line-height:1.2;min-width:0}
-header .t b{font-weight:500;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header .t span{font:12px "Roboto Mono",monospace;color:var(--fg-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header .sp{flex:1}
-header .z{font-size:20px;color:var(--acc);font-weight:300}
-header button,header a.b{background:none;border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:5px 10px;font:13px Roboto,sans-serif;cursor:pointer;text-decoration:none}
-header button:hover,header a.b:hover{border-color:var(--acc)}
-#menu{display:none}
-.wrap{display:grid;grid-template-columns:280px minmax(0,1fr);max-width:1280px;margin:0 auto}
-nav{position:sticky;top:51px;height:calc(100vh - 51px);overflow:auto;padding:18px 14px 40px 20px;border-right:1px solid var(--line)}
-nav input{width:100%;padding:8px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg-2);color:var(--fg);font:14px Roboto,sans-serif}
-nav input:focus{outline:none;border-color:var(--acc)}
-nav .docs{margin:14px 0 10px;display:flex;flex-direction:column;gap:2px}
-nav .docs a{display:block;padding:6px 10px;border-radius:6px;color:var(--fg);text-decoration:none;font-weight:500}
-nav .docs a.on{background:var(--bg-3);box-shadow:inset 3px 0 0 var(--acc)}
-nav .toc a{display:block;padding:3px 10px;color:var(--fg-dim);text-decoration:none;font-size:14px;line-height:1.35}
-nav .toc a.h3{padding-left:24px;font-size:13px}
-nav .toc a:hover,nav .toc a.vis{color:var(--fg)}
-nav .res a{display:block;padding:6px 10px;border-radius:6px;text-decoration:none;color:var(--fg);font-size:14px}
-nav .res a small{display:block;color:var(--fg-dim);font-size:12px}
-nav .res a:hover{background:var(--bg-3)}
-nav .vacio{color:var(--fg-dim);font-size:14px;padding:6px 10px}
-main{padding:28px 40px 120px;min-width:0}
-main h1{font-weight:300;font-size:34px;line-height:1.2;margin:.2em 0 .6em}
-main h2{font-weight:500;font-size:23px;margin:2em 0 .5em;padding-top:.4em;border-top:1px solid var(--line)}
-main h3{font-weight:500;font-size:18px;margin:1.6em 0 .4em}
-main h1,main h2,main h3{scroll-margin-top:70px}
-main code{font:14px "Roboto Mono",monospace;background:var(--code);padding:1px 5px;border-radius:4px}
-main pre{position:relative;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow:auto}
-main pre code{background:none;padding:0;font-size:13.5px;line-height:1.55}
-main pre button{position:absolute;top:6px;right:6px;opacity:.75;background:var(--bg-3);border:1px solid var(--line);color:var(--fg);border-radius:5px;font:12px Roboto,sans-serif;padding:3px 8px;cursor:pointer}
-main pre button:hover{opacity:1;border-color:var(--acc)}
-main table{border-collapse:collapse;width:100%;display:block;overflow:auto;font-size:14.5px;margin:1em 0}
-main th,main td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
-main th{background:var(--bg-2);font-weight:500}
-main blockquote{margin:1em 0;padding:4px 16px;border-left:3px solid var(--acc);background:var(--bg-2);border-radius:0 6px 6px 0}
-main img{max-width:100%;border-radius:8px;border:1px solid var(--line)}
-main hr{border:0;border-top:1px solid var(--line);margin:2em 0}
-main mark{background:var(--turq-soft);color:var(--ink);border-radius:3px}
-.pie{margin-top:60px;color:var(--fg-dim);font-size:13px;display:flex;gap:12px;flex-wrap:wrap}
-@media (max-width:860px){
-  .wrap{grid-template-columns:1fr}
-  #menu{display:inline-block}
-  nav{display:none;position:fixed;inset:51px 0 0 0;height:auto;background:var(--bg);z-index:4;border:0;padding:16px}
-  body.nav nav{display:block}
-  main{padding:20px 16px 100px}
-  main h1{font-size:28px}
-  header{padding:10px 16px;gap:10px}
-  header .z{display:none}
-  header img{height:24px}
-  header a.b{display:none}
-}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 20px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 18px; }
+h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(26px, 4vw, 38px); letter-spacing: .02em; margin: 0; }
+h1 .av { color: var(--turq); }
+.ver { font-family: var(--f-display); color: var(--ink-dim); letter-spacing: .08em; text-transform: uppercase; font-size: 13px; }
+.lead { color: var(--ink-dim); max-width: 68ch; margin: 0 0 18px; }
+.cats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+.cats button { font: 600 13px/1 var(--f-display); letter-spacing: .06em; text-transform: uppercase; background: var(--panel-2); color: var(--ink-dim); border: 1px solid var(--line); padding: 9px 12px; border-radius: 4px; cursor: pointer; }
+.cats button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.cats button:focus-visible, .acts button:focus-visible, .ctl:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+.grid { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 820px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.panelbox { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
+@media (max-width: 820px) { .panelbox { position: static; } }
+.panelbox svg { width: 100%; max-width: 330px; max-height: calc(100vh - 70px); height: auto; display: block; margin: 0 auto; }
+@media (max-width: 820px) { .panelbox svg { max-height: none; max-width: 300px; } }
+.panelnote { color: var(--ink-dim); font-size: 12.5px; margin: 8px 4px 0; text-align: center; }
+.ctl { cursor: pointer; }
+.ctl .hl { fill: none; stroke: var(--glow); stroke-width: 3; opacity: 0; }
+.ctl.on .hl { opacity: 1; animation: pulse 1.1s ease-in-out infinite; }
+@keyframes pulse { 50% { stroke-width: 6; opacity: .55; } }
+.led.blink { animation: blink .8s steps(1) infinite; }
+@keyframes blink { 50% { fill: #cfd3cc; } }
+@media (prefers-reduced-motion: reduce) { .ctl.on .hl, .led.blink { animation: none; } }
+.side { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.acts button { font: 500 14px/1.25 var(--f-body); text-align: left; background: transparent; color: var(--ink); border: 1px solid var(--line); padding: 8px 11px; border-radius: 4px; cursor: pointer; }
+.acts button:hover { border-color: var(--ink-dim); }
+.acts button[aria-pressed="true"] { border-color: var(--glow); color: var(--glow); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px; }
+.card h2 { font-family: var(--f-display); font-size: 22px; margin: 0 0 6px; letter-spacing: .02em; }
+.card .kicker { font: 600 12px/1 var(--f-display); letter-spacing: .1em; text-transform: uppercase; color: var(--turq); margin-bottom: 8px; }
+.card ol, .card ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+.card p { margin: 8px 0 0; }
+.card .tip { color: var(--ink-dim); font-size: 13.5px; }
+.card b { color: #fff; }
+.cmd { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; }
+.cmd pre { margin: 0; flex: 1; min-width: 0; overflow-x: auto; background: var(--oled-bg); border: 1px solid var(--line); border-radius: 4px; padding: 10px; font: 12.5px/1.45 ui-monospace, Menlo, monospace; color: var(--oled); }
+.cmd button { font: 600 12px/1 var(--f-display); text-transform: uppercase; letter-spacing: .06em; background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 9px 10px; cursor: pointer; }
+.lay { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin-top: 10px; }
+.lay dt { font: 600 12px/1.6 var(--f-display); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-dim); }
+.lay dd { margin: 0; }
+.leyenda { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; font-size: 12.5px; color: var(--ink-dim); }
+.leyenda span::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; background: var(--c); }
+footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; display: flex; justify-content: space-between; }
 </style>
 </head>
 <body>
-<header>
-  <button id="menu" aria-label="Índice">☰</button>
-  <img src="logo-oscavlab.png" alt="osc[AV]lab">
-  <div class="t"><b id="titulo">Manual</b><span id="sub"></span></div>
-  <div class="sp"></div>
-  <span class="z" title="ž">ž</span>
-  <button id="tema" title="Claro / oscuro" aria-label="Claro / oscuro"><svg width="14" height="14" viewBox="0 0 16 16" style="vertical-align:-2px"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
-  <a class="b" id="repo" href="#" target="_blank" rel="noopener">GitHub</a>
-</header>
 <div class="wrap">
-  <nav>
-    <input id="buscar" type="search" placeholder="Buscar en el manual…" autocomplete="off">
-    <div class="docs" id="docs"></div>
-    <div class="toc" id="toc"></div>
-    <div class="res" id="res" hidden></div>
-  </nav>
-  <main id="main"><p style="color:var(--fg-dim)">Cargando…</p></main>
+  <header class="top">
+    <h1>QuantiZer osc<span class="av">[AV]</span>lab</h1>
+    <span class="ver">Manual · firmware multimodo v0.6.2</span>
+  </header>
+  <p class="lead">Elige un tema y una acción: el panel marca qué botón, jack o tecla usar y enciende los LEDs como los vas a ver. También puedes tocar cualquier control del panel para ver todo lo que hace.</p>
+  <nav class="cats" id="cats" aria-label="Temas"></nav>
+  <div class="grid">
+    <div class="panelbox">
+      <svg id="panel" viewBox="0 0 300 750" role="img" aria-label="Panel del QuantiZer"></svg>
+      <p class="panelnote">Los nombres a la izquierda de las teclas (Save, Load, Trig…) sólo valen con el LED <b>Input Range</b> de KEYBOARD.</p>
+    </div>
+    <div class="side">
+      <div class="acts" id="acts"></div>
+      <section class="card" id="card" aria-live="polite"></section>
+    </div>
+  </div>
+  <footer><span>osc[AV]lab · QuantiZer multimodo</span><span>ž</span></footer>
 </div>
-<script src="marked.min.js"></script>
 <script>
-(function(){
-  const $=s=>document.querySelector(s);
-  let cfg=null, textos={}, actual=null;
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById("panel");
+  const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); (p || svg).appendChild(e); return e; };
+  const PANEL = "#e8eae6", GREEN = "#3d8b40", TXT = "#3a6b3c";
 
-  // tema claro/oscuro (recordado por navegador)
-  try{const t=localStorage.getItem('oscavlab-tema'); if(t) document.documentElement.dataset.theme=t;}catch(e){}
-  $('#tema').onclick=()=>{
-    const r=document.documentElement, oscuro=r.dataset.theme? r.dataset.theme==='dark' : !matchMedia('(prefers-color-scheme: light)').matches;
-    r.dataset.theme=oscuro?'light':'dark';
-    try{localStorage.setItem('oscavlab-tema',r.dataset.theme);}catch(e){}
-  };
-  $('#menu').onclick=()=>document.body.classList.toggle('nav');
+  // ---------- panel ----------
+  el("rect", { x: 1, y: 1, width: 298, height: 748, rx: 6, fill: PANEL, stroke: "#b9bcb6" });
+  el("circle", { cx: 38, cy: 18, r: 6, fill: "#0d0e0f" }); el("circle", { cx: 38, cy: 735, r: 6, fill: "#0d0e0f" });
+  const txt = (x, y, s, o = {}) => { const t = el("text", Object.assign({ x, y, fill: TXT, "font-family": "Chakra Petch, sans-serif", "font-weight": 600, "font-size": 9, "text-anchor": "middle" }, o)); t.textContent = s; return t; };
+  txt(144, 30, "QuantiZer", { "font-size": 17, "font-weight": 500 });
+  txt(150, 727, "TIPTOP audio", { "font-size": 13, "font-weight": 500, fill: "#4f7f52", "letter-spacing": 1 });
 
-  // mismas anclas que GitHub: minúsculas, sin signos, espacios -> guiones
-  const slug=s=>s.trim().toLowerCase().replace(/[^\p{L}\p{N}\p{M} _-]/gu,'').replace(/ /g,'-');
-  const dir=p=>p.includes('/')?p.slice(0,p.lastIndexOf('/')+1):'';
+  // forma de las filas de teclas (verde en las negras)
+  const KEYS = [["B","Save"],["Bb","Load"],["A","Trig"],["Ab","KeyQ"],["G",""],["Gb","16th"],["F","DIN"],["E","DAW"],["Eb","Sync"],["D","+/-5v"],["Db","+5v"],["C","+10v"]];
+  const KY = [82,137,190,245,299,354,409,464,519,572,628,684];
+  KEYS.forEach(([n, side], i) => {
+    const y = KY[i], negra = n.length > 1;
+    el("rect", { x: 205, y: y - 22, width: 92, height: 44, rx: 22, fill: negra ? GREEN : "none", stroke: GREEN, "stroke-width": 1.2 });
+    if (side) txt(197, y, side, { transform: `rotate(-90 197 ${y})`, "font-size": 8 });
+    txt(242, y + 3, n, { fill: negra ? "#fff" : TXT, "font-size": 8.5 });
+  });
+  // slider
+  el("rect", { x: 140, y: 360, width: 30, height: 330, rx: 15, fill: "none", stroke: GREEN, "stroke-width": 1.2 });
+  el("rect", { x: 152, y: 368, width: 6, height: 314, rx: 3, fill: "#151515" });
+  // líneas de Major/Minor/Record
+  el("path", { d: "M25 246 Q42 280 58 284 L95 284 Q120 280 131 246", fill: "none", stroke: GREEN, "stroke-width": 1 });
+  el("path", { d: "M77 321 Q110 318 131 289", fill: "none", stroke: GREEN, "stroke-width": 1 });
+  el("line", { x1: 180, y1: 95, x2: 180, y2: 205, stroke: GREEN, "stroke-width": .8, "stroke-dasharray": "2 2" });
 
-  function render(id, ancla){
-    const d=cfg.docs.find(x=>x.id===id)||cfg.docs[0]; actual=d;
-    const html=marked.parse(textos[d.id]||'*(no se pudo cargar '+d.archivo+')*');
-    const m=$('#main'); m.innerHTML=html;
-    // rutas relativas de imágenes y enlaces: relativas al .md
-    const base=dir(d.archivo);
-    m.querySelectorAll('img[src]').forEach(i=>{const s=i.getAttribute('src'); if(!/^(https?:|data:|\/)/.test(s)) i.src=base+s;});
-    m.querySelectorAll('a[href]').forEach(a=>{
-      const h=a.getAttribute('href');
-      if(/^https?:/.test(h)){a.target='_blank';a.rel='noopener';return;}
-      if(h.startsWith('#')) {a.setAttribute('href','#'+d.id+'/'+h.slice(1));return;}
-      const otro=cfg.docs.find(x=>x.archivo.endsWith(h.split('#')[0].replace(/^\.\//,'')));
-      if(otro) a.setAttribute('href','#'+otro.id);
-      else if(cfg.repo) {a.href=cfg.repo+'/blob/'+(cfg.rama||'main')+'/'+base+h;a.target='_blank';}
-    });
-    // botón copiar en cada bloque de código (comandos de instalación)
-    m.querySelectorAll('pre').forEach(p=>{
-      const b=document.createElement('button'); b.textContent='Copiar';
-      b.onclick=()=>{navigator.clipboard.writeText(p.innerText.replace(/Copiar$|Copiado$/,'').trim()).then(()=>{b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar',1400);});};
-      p.appendChild(b);
-    });
-    // índice
-    const toc=$('#toc'); toc.innerHTML='';
-    m.querySelectorAll('h2,h3').forEach(h=>{
-      h.id=slug(h.textContent);
-      const a=document.createElement('a'); a.href='#'+d.id+'/'+h.id; a.textContent=h.textContent; a.className=h.tagName.toLowerCase(); toc.appendChild(a);
-    });
-    m.insertAdjacentHTML('beforeend','<div class="pie"><span>osc[AV]lab · '+(cfg.titulo||'')+' '+(cfg.version||'')+'</span><span>ž</span></div>');
-    document.querySelectorAll('#docs a').forEach(a=>a.classList.toggle('on',a.dataset.id===d.id));
-    document.title=(d.titulo?d.titulo+' · ':'')+cfg.titulo;
-    if(ancla){const e=document.getElementById(ancla); if(e) e.scrollIntoView();} else window.scrollTo(0,0);
-    document.body.classList.remove('nav');
+  const C = {};
+  function jack(id, x, y, color, label, ly) {
+    const g = el("g", { class: "ctl", tabindex: 0, role: "button", "aria-label": label });
+    el("circle", { cx: x, cy: y, r: 17, fill: color, stroke: "#9aa39a" }, g);
+    el("circle", { cx: x, cy: y, r: 7.5, fill: "#111" }, g);
+    el("circle", { class: "hl", cx: x, cy: y, r: 21 }, g);
+    txt(x, ly, label);
+    C[id] = { g, x, y, label };
+  }
+  function boton(id, x, y, label, lx, ly, anchor) {
+    const g = el("g", { class: "ctl", tabindex: 0, role: "button", "aria-label": label });
+    el("circle", { cx: x, cy: y, r: 9, fill: "#1b1c1c" }, g);
+    el("circle", { cx: x - 2, cy: y - 2, r: 3, fill: "#3a3b3b" }, g);
+    el("circle", { class: "hl", cx: x, cy: y, r: 13 }, g);
+    if (label) txt(lx, ly, label, { "text-anchor": anchor || "middle" });
+    C[id] = { g, x, y, label };
+  }
+  function led(id, x, y, label, lx, base) {
+    const g = el("g", { class: "ctl", tabindex: 0, role: "button", "aria-label": label });
+    const c = el("circle", { class: "led", cx: x, cy: y, r: 6, fill: base, stroke: "#a6a99f" }, g);
+    el("circle", { class: "hl", cx: x, cy: y, r: 10 }, g);
+    if (label) txt(lx, y + 3, label, { "text-anchor": "start" });
+    C[id] = { g, x, y, label, c, base };
   }
 
-  function ruta(){
-    const h=decodeURIComponent(location.hash.slice(1)); const [id,ancla]=h.split('/');
-    render(cfg.docs.some(x=>x.id===id)?id:cfg.docs[0].id, ancla);
+  jack("notecv", 45, 87, "#f4f4f2", "NOTE CV", 58);
+  jack("scalecv", 114, 87, "#f4f4f2", "SCALE CV", 58);
+  jack("out", 36, 165, "#7cc35a", "1V/Oct OUT", 135);
+  jack("resetin", 114, 165, "#e8d23a", "RESET IN", 135);
+  jack("clock", 77, 233, "#c83b33", "CLOCK IN", 203);
+  boton("major", 25, 246, "Major", 22, 228);
+  boton("minor", 131, 246, "Minor", 131, 228);
+  led("ledmaj", 58, 284, "", 0, "#d9d6a3");
+  led("ledmin", 95, 284, "", 0, "#d9d6a3");
+  boton("reset", 25, 289, "Reset", 22, 273);
+  boton("record", 131, 289, "Record", 131, 273);
+  led("ledrec", 77, 321, "", 0, "#d6b3ad");
+  boton("force", 25, 334, "Force 0V", 30, 318);
+  boton("clear", 78, 355, "Clear", 78, 341);
+  boton("keyboard", 24, 377, "KEYBOARD", 40, 380, "start");
+  led("k_keys", 24, 413, "Keys", 38, "#d9d6a3");
+  led("k_scale", 24, 441, "Scale Edit", 38, "#d9d6a3");
+  led("k_trans", 24, 470, "Transpose", 38, "#d9d6a3");
+  led("k_range", 24, 498, "Input Range", 38, "#d9d6a3");
+  boton("sliderbtn", 22, 535, "SLIDER", 38, 538, "start");
+  led("s_notes", 24, 571, "Notes", 38, "#d9d6a3");
+  led("s_porta", 24, 600, "Portamento", 38, "#d9d6a3");
+  led("s_trans", 24, 629, "Transpose", 38, "#d9d6a3");
+  led("s_oct", 24, 658, "Octave", 38, "#d9d6a3");
+  led("s_range", 24, 687, "Input Range", 38, "#d9d6a3");
+  txt(180, 58, "Octave");
+  [5,4,3,2,1].forEach((n, i) => { const y = [84,112,148,180,210][i]; txt(168, y + 3, String(n)); led("oct" + n, 182, y, "", 0, "#d9d6a3"); });
+  boton("s1", 175, 271, "S1", 175, 255);
+  boton("s2", 175, 315, "S2", 175, 299);
+  // slider
+  {
+    const g = el("g", { class: "ctl", tabindex: 0, role: "button", "aria-label": "Slider" });
+    el("rect", { x: 141, y: 495, width: 28, height: 34, rx: 3, fill: "#1b1c1c" }, g);
+    el("rect", { x: 141, y: 510, width: 28, height: 3, fill: "#444" }, g);
+    el("rect", { class: "hl", x: 137, y: 491, width: 36, height: 42, rx: 5 }, g);
+    C.slider = { g, label: "Slider" };
   }
-
-  // búsqueda en todos los documentos
-  $('#buscar').addEventListener('input',e=>{
-    const q=e.target.value.trim().toLowerCase(), res=$('#res');
-    $('#toc').hidden=!!q; res.hidden=!q; if(!q) return;
-    const out=[];
-    cfg.docs.forEach(d=>{
-      let seccion='', sid='';
-      (textos[d.id]||'').split('\n').forEach(l=>{
-        const h=l.match(/^#{1,3}\s+(.*)/); if(h){seccion=h[1].replace(/[*`_]/g,'');sid=slug(seccion);}
-        if(out.length<40 && l.toLowerCase().includes(q) && !out.some(o=>o.d===d&&o.sid===sid))
-          out.push({d,sid,seccion,linea:l.replace(/[#*`_>|]/g,' ').trim()});
-      });
-    });
-    res.innerHTML=out.length?'':'<div class="vacio">Nada encontrado.</div>';
-    out.forEach(o=>{const a=document.createElement('a'); a.href='#'+o.d.id+(o.sid?'/'+o.sid:''); a.innerHTML=(o.seccion||o.d.titulo).replace(/</g,'&lt;')+'<small></small>'; a.querySelector('small').textContent=o.d.titulo+' · '+o.linea.slice(0,90); res.appendChild(a);});
+  KEYS.forEach(([n], i) => {
+    led("l" + n, 223, KY[i], "", 0, "#cfd3cc");
+    boton("k" + n, 270, KY[i], "", 0, 0);
+    C["k" + n].label = "Tecla " + n;
   });
 
-  fetch('manual.json').then(r=>r.json()).then(async c=>{
-    cfg=c;
-    $('#titulo').textContent=c.titulo; $('#sub').textContent=[c.subtitulo,c.version].filter(Boolean).join(' · ');
-    if(c.repo) $('#repo').href=c.repo; else $('#repo').hidden=true;
-    const docs=$('#docs');
-    c.docs.forEach(d=>{const a=document.createElement('a'); a.href='#'+d.id; a.dataset.id=d.id; a.textContent=d.titulo; docs.appendChild(a);});
-    await Promise.all(c.docs.map(d=>fetch(d.archivo).then(r=>r.ok?r.text():'').then(t=>textos[d.id]=t).catch(()=>{})));
-    window.addEventListener('hashchange',ruta); ruta();
-  }).catch(e=>{$('#main').innerHTML='<p>No se pudo abrir el manual ('+String(e&&e.message||e).replace(/</g,'&lt;')+').</p>';});
+  // ---------- estados ----------
+  const COL = { on: "#f2df3a", green: "#43c05a", red: "#e2463d", off: null };
+  function pintar(hl = {}, leds = {}) {
+    for (const id in C) {
+      const c = C[id];
+      c.g.classList.toggle("on", id in hl);
+      if (c.c) {
+        const v = leds[id] || "";
+        const [col, modo] = v.split(":");
+        c.c.setAttribute("fill", COL[col] || c.base);
+        c.c.classList.toggle("blink", modo === "blink");
+      }
+    }
+  }
+
+  // ---------- contenido ----------
+  const escalaMayor = { lC: "green", lD: "green", lE: "green", lF: "green", lG: "green", lA: "green", lB: "green" };
+  const T = (o) => o;
+  const CATS = [
+    { id: "basico", n: "Básico", acts: [
+      T({ t: "Instalar el firmware", k: "Básico", hl: { kC: 1 }, leds: { ledrec: "red:blink" },
+        steps: ["Copia <b>image.hex</b> a la raíz de un USB en FAT32 (MBR).", "Con el módulo apagado, enchufa el USB y enciende con la tecla <b>C</b> apretada.", "Espera a que el LED rojo de Record deje de parpadear: ya está."],
+        cmd: 'curl -L -o "/Volumes/USB/image.hex" https://raw.githubusercontent.com/oscAVlab/quantizer-osc-av-lab/main/versiones/multimodo-v0.6.2/image.hex',
+        tip: "Cambia USB por el nombre de tu memoria (lo ves en el Finder)." }),
+      T({ t: "Elegir modo", k: "Básico", hl: { keyboard: 1, kC: 1, kDb: 1, kD: 1, kEb: 1, kE: 1, kF: 1 }, leds: { lC: "red" },
+        steps: ["Aprieta <b>KEYBOARD</b> hasta que no quede ningún LED de KEYBOARD encendido.", "Toca una tecla: <b>C</b> Cuantizador+ · <b>Db</b> Turing · <b>D</b> Variaciones · <b>Eb</b> Arpegiador · <b>E</b> Armonizador · <b>F</b> Markov.", "La tecla en rojo marca el modo activo."] }),
+      T({ t: "Escala mayor o menor", k: "Básico", hl: { major: 1, minor: 1, kD: 1 }, leds: Object.assign({ ledmaj: "on", lD: "red" }, escalaMayor),
+        steps: ["Aprieta <b>Major</b> o <b>Minor</b>.", "Antes de 4 s toca la nota que será la tónica.", "Los LEDs verdes muestran las notas de la escala."] }),
+      T({ t: "Conectar", k: "Básico", hl: { notecv: 1, clock: 1, out: 1 }, leds: {},
+        steps: ["<b>Note CV</b>: lo que quieres cuantizar (o la tónica del arpegiador).", "<b>Clock In</b>: con reloj hace sample & hold y los modos avanzan un paso por pulso.", "<b>1V/Oct Out</b>: al oscilador."],
+        tip: "Sin reloj, Cuantizador+ sigue la entrada todo el tiempo." }),
+    ]},
+    { id: "keyboard", n: "Keyboard", acts: [
+      T({ t: "Keys: grabar paso a paso", k: "KEYBOARD", hl: { keyboard: 1, force: 1, kC: 1, kE: 1, kG: 1 }, leds: { k_keys: "on", ledrec: "red" },
+        steps: ["Aprieta <b>KEYBOARD</b> hasta el LED <b>Keys</b>.", "Cada tecla es un paso (hasta 32). <b>Force 0V</b> = paso ligado.", "Al pasar al siguiente LED la secuencia empieza a sonar con el reloj."] }),
+      T({ t: "Scale Edit: editar la escala", k: "KEYBOARD", hl: { keyboard: 1, kC: 1, kE: 1, kG: 1 }, leds: { k_scale: "on", lC: "green:blink", lE: "green", lG: "green", lA: "green", lD: "green" },
+        steps: ["<b>Scale Edit</b> está activo al encender.", "Toque corto en una tecla = nota sí / no.", "Toque largo = nota preferida (parpadea)."] }),
+      T({ t: "Transpose", k: "KEYBOARD", hl: { keyboard: 1, kC: 1, kB: 1 }, leds: { k_trans: "on", lG: "red" },
+        steps: ["KEYBOARD hasta <b>Transpose</b>.", "La tecla elige la transposición: C = 0 … B = +11."] }),
+      T({ t: "Input Range y ajustes", k: "KEYBOARD", hl: { keyboard: 1, kC: 1, kDb: 1, kD: 1, kE: 1, kF: 1, kGb: 1, kA: 1, kBb: 1, kB: 1 }, leds: { k_range: "on", lDb: "green", lGb: "green", lA: "green" },
+        steps: ["KEYBOARD hasta <b>Input Range</b>: las teclas hacen lo impreso a su lado.", "<b>C</b> +10 V · <b>Db</b> +5 V (1V/oct, por defecto) · <b>D</b> ±5 V.", "<b>E</b> DAW / <b>F</b> DIN = reloj de 24 ppqn (6 pulsos por paso) · <b>Gb</b> 16th = 1 pulso por paso (por defecto).", "<b>A</b> Trig: verde = sample & hold con reloj; apagada = sigue la entrada.", "<b>Bb</b> Load · <b>B</b> Save."],
+        tip: "Verde = lo activo. Sync (Eb) y KeyQ (Ab) todavía no hacen nada." }),
+      T({ t: "¿Qué rango uso?", k: "KEYBOARD", hl: { kC: 1, kDb: 1, kD: 1, notecv: 1 }, leds: { k_range: "on", lDb: "green" },
+        lay: [["+5 V (Db)", "1V/oct de verdad (0-5 V = 5 octavas). Secuenciadores y pitch: 182, o_C, salidas de pitch del Pam's."], ["+10 V (C)", "0-10 V repartidos en 5 octavas. Envolventes y CV unipolares grandes."], ["±5 V (D)", "−5…+5 V en 5 octavas. LFOs bipolares (Pam's, Neutron, Just Friends)."]] }),
+    ]},
+    { id: "slider", n: "Slider", acts: [
+      T({ t: "Notes", k: "SLIDER", hl: { sliderbtn: 1, slider: 1 }, leds: { s_notes: "on" },
+        steps: ["<b>Notes</b> está activo al encender.", "Cuantizador+: notas · Turing, Variaciones y Markov: probabilidad · Arpegiador: patrón · Armonizador: intervalo."],
+        tip: "El valor sólo cambia cuando mueves el slider después de cambiar de LED, así no salta." }),
+      T({ t: "Portamento", k: "SLIDER", hl: { sliderbtn: 1, slider: 1 }, leds: { s_porta: "on" }, steps: ["SLIDER hasta <b>Portamento</b>.", "Hasta 2 s por octava."] }),
+      T({ t: "Transpose", k: "SLIDER", hl: { sliderbtn: 1, slider: 1 }, leds: { s_trans: "on" }, steps: ["SLIDER hasta <b>Transpose</b>.", "−12 … +12 semitonos. Arranca en 0 al encender."] }),
+      T({ t: "Octave", k: "SLIDER", hl: { sliderbtn: 1, slider: 1 }, leds: { s_oct: "on", oct3: "on" }, steps: ["SLIDER hasta <b>Octave</b>.", "−2 … +2. Los LEDs Octave 1-5 muestran la octava de salida."] }),
+      T({ t: "Input Range / Longitud", k: "SLIDER", hl: { sliderbtn: 1, slider: 1 }, leds: { s_range: "on" }, steps: ["SLIDER hasta <b>Input Range</b>.", "Cuantizador+: cuántas octavas recorre el slider (1 a 5).", "Los demás modos: <b>Longitud</b> de 2 a 32 pasos."], tip: "Sin ningún LED de SLIDER encendido, el slider no hace nada." }),
+    ]},
+    { id: "botones", n: "Botones", acts: [
+      T({ t: "S1: escalas propias", k: "Botones", hl: { s1: 1, kE: 1, scalecv: 1 }, leds: { ledmaj: "on:blink" },
+        steps: ["Aprieta <b>S1</b> y luego una tecla: elige una de las 12 ranuras de escala.", "<b>Scale CV</b> mueve la ranura con voltaje."], tip: "El LED de Major parpadea mientras usas una escala de S1." }),
+      T({ t: "S2 / Record: tocar una frase", k: "Botones", hl: { s2: 1, record: 1, kC: 1 }, leds: { ledmin: "on:blink", ledrec: "red:blink" },
+        steps: ["Dos bancos de 12 frases (24): S2 y Record.", "<b>Toque + nota</b> = carga y suena con el reloj.", "Otro toque mientras suena = parar."], tip: "El LED de Minor parpadea mientras suena una frase de S2; el rojo de Record parpadea tocando." }),
+      T({ t: "S2 / Record: guardar", k: "Botones", hl: { s2: 1, record: 1, kD: 1 }, leds: { lD: "red:blink" },
+        steps: ["Cuando suene algo que te gusta, <b>mantén</b> S2 o Record.", "Sin soltar, toca una nota (C … B = ranura 1-12).", "La tecla parpadea en rojo: guardado (tantos pasos como Longitud)."], tip: "Si sueltas antes de tocar la nota, carga en vez de guardar. Guardar sobre una ranura ocupada la reemplaza." }),
+      T({ t: "Reset y Deshacer", k: "Botones", hl: { reset: 1, resetin: 1 }, leds: {}, steps: ["Toque = vuelve al paso 1 (igual que Reset In).", "<b>Mantener = Deshacer</b> (hasta 8 veces)."] }),
+      T({ t: "Clear", k: "Botones", hl: { clear: 1 }, leds: {}, steps: ["Borra la secuencia en uso y las variaciones.", "No toca nada de lo guardado."] }),
+      T({ t: "Force 0V", k: "Botones", hl: { force: 1 }, leds: {}, steps: ["Saca 0 V mientras lo aprietas.", "Grabando paso a paso (Keys) = paso ligado."] }),
+    ]},
+    { id: "modos", n: "Modos", acts: [
+      T({ t: "C · Cuantizador+", k: "Modo", hl: { kC: 1, notecv: 1, slider: 1 }, leds: Object.assign({ lC: "red", s_notes: "on" }, {}), steps: ["Note CV + slider, cuantizado a la escala.", "Con reloj hace sample & hold."] }),
+      T({ t: "Db · Turing", k: "Modo", hl: { kDb: 1, slider: 1, clock: 1 }, leds: { lDb: "red", s_notes: "on" }, steps: ["Melodías al azar que se repiten.", "Slider en Notes = probabilidad de cambio: abajo = bucle fijo, arriba = azar total.", "Longitud (Input Range del SLIDER) = largo del bucle."] }),
+      T({ t: "D · Variaciones", k: "Modo", hl: { kD: 1, notecv: 1, slider: 1 }, leds: { lD: "red", s_notes: "on" }, steps: ["Tu línea de Note CV con desvíos por grados.", "Cada desvío se queda pegado a su paso.", "Notes = cuánto varía."] }),
+      T({ t: "Eb · Arpegiador", k: "Modo", hl: { kEb: 1, notecv: 1, slider: 1 }, leds: { lEb: "red", s_notes: "on" }, steps: ["Note CV = tónica; arpegia en terceras de tu escala.", "Notes = patrón · Longitud = número de notas."] }),
+      T({ t: "E · Armonizador", k: "Modo", hl: { kE: 1, notecv: 1, slider: 1 }, leds: { lE: "red", s_notes: "on" }, steps: ["Saca un intervalo sobre lo que entra.", "Notes elige: 3ª abajo / 3ª / 4ª / 5ª / 6ª / octava."] }),
+      T({ t: "F · Markov", k: "Modo", hl: { kF: 1, notecv: 1, slider: 1 }, leds: { lF: "red", s_notes: "on" }, steps: ["Aprende tu melodía e inventa otras con el mismo estilo.", "Notes = cuánto inventa."] }),
+    ]},
+    { id: "presets", n: "Presets", acts: [
+      T({ t: "Guardar una frase de Turing", k: "Presets", hl: { s2: 1, record: 1, kA: 1 }, leds: { lDb: "red", lA: "red:blink" }, steps: ["Cuando suene algo que te gusta: mantén <b>S2</b> o <b>Record</b>.", "Sin soltar, toca una nota (C…B = ranura 1-12).", "Guardada al instante (la tecla parpadea en rojo)."] }),
+      T({ t: "Guardar una secuencia paso a paso", k: "Presets", hl: { keyboard: 1, force: 1, s2: 1, kC: 1 }, leds: { k_keys: "on", ledrec: "red" }, steps: ["KEYBOARD hasta <b>Keys</b>.", "Teclas = pasos, Force 0V = ligado.", "Mantén S2 o Record + nota: guardada."] }),
+      T({ t: "Guardar escalas y ajustes", k: "Presets", hl: { s1: 1, keyboard: 1, kB: 1, kBb: 1 }, leds: { k_range: "on", lB: "green" }, steps: ["<b>S1</b> + nota (elige la ranura).", "KEYBOARD a <b>Scale Edit</b> y edita la escala.", "KEYBOARD a <b>Input Range</b> y toca <b>B = Save</b>.", "<b>Bb = Load</b> vuelve a lo guardado."] }),
+      T({ t: "Volver a una frase", k: "Presets", hl: { s2: 1, record: 1, kC: 1 }, leds: { ledrec: "red:blink" }, steps: ["Toca S2 o Record (sin mantener).", "Toca la nota: suena con el reloj.", "Otro toque = parar."], tip: "Al encender se carga todo salvo Transpose y Octave, que arrancan en 0." }),
+    ]},
+    { id: "leds", n: "LEDs", acts: [
+      T({ t: "Qué dice cada LED", k: "LEDs", hl: {}, leds: Object.assign({ lC: "green:blink", lG: "red", oct3: "on", ledmaj: "on", ledrec: "red" }, { lD: "green", lE: "green", lF: "green", lA: "green", lB: "green" }),
+        lay: [["Teclas verde", "Nota de la escala (parpadea = preferida)."], ["Tecla roja", "Nota que suena (o el modo, sin LED de KEYBOARD)."], ["Octave 1-5", "Octava de salida."], ["Major / Minor", "Tipo de escala. Parpadea Major = escala de S1; parpadea Minor = suena una frase de S2."], ["Rojo junto a Clear", "Record: fijo grabando, parpadea tocando."]] }),
+    ]},
+  ];
+
+  // qué hace cada control (al tocarlo en el panel)
+  const INFO = {
+    notecv: "Entrada a cuantizar. Rango según Input Range (C +10 V · Db +5 V · D ±5 V). En el Arpegiador es la tónica.",
+    scalecv: "Mueve la ranura de escala de S1 con voltaje.",
+    out: "Salida 1V/oct hacia el oscilador.",
+    resetin: "Pulso = vuelve al paso 1 (igual que el botón Reset).",
+    clock: "Reloj: sample & hold y avance de pasos. 1 pulso por paso (16th) o 24 ppqn (DAW / DIN).",
+    major: "Escala mayor; luego una nota antes de 4 s = tónica.",
+    minor: "Escala menor; luego una nota antes de 4 s = tónica.",
+    reset: "Toque = paso 1 · mantener = Deshacer (hasta 8).",
+    record: "Banco 2 de frases. Toque + nota = tocar · mantener + nota = guardar.",
+    s2: "Banco 1 de frases. Toque + nota = tocar · mantener + nota = guardar.",
+    s1: "Banco de 12 escalas propias: S1 + nota = ranura.",
+    clear: "Borra la secuencia en uso y las variaciones (no lo guardado).",
+    force: "Saca 0 V. Grabando paso a paso = paso ligado.",
+    keyboard: "Cambia qué hacen las teclas: Keys → Scale Edit → Transpose → Input Range → ninguno (modos).",
+    sliderbtn: "Cambia qué hace el slider: Notes → Portamento → Transpose → Octave → Input Range → ninguno.",
+    slider: "Depende del LED de SLIDER. Sólo cambia cuando lo mueves después de cambiar de LED.",
+    ledmaj: "Escala mayor. Parpadea = escala de S1.", ledmin: "Escala menor. Parpadea = suena una frase de S2.",
+    ledrec: "Record: fijo grabando, parpadea tocando.",
+  };
+  const MODOS = { C: "Cuantizador+", Db: "Turing", D: "Variaciones", Eb: "Arpegiador", E: "Armonizador", F: "Markov" };
+  const RANGO = { C: "+10 V", Db: "+5 V (1V/oct)", D: "±5 V", Eb: "Sync (todavía nada)", E: "DAW: reloj 24 ppqn", F: "DIN: reloj 24 ppqn", Gb: "16th: 1 pulso por paso", A: "Trig: sample & hold sí/no", Ab: "KeyQ (todavía nada)", Bb: "Load", B: "Save", G: "—" };
+  const NOTAS = ["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
+
+  // ---------- interfaz ----------
+  const cats = document.getElementById("cats"), acts = document.getElementById("acts"), card = document.getElementById("card");
+  const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  function ficha(a) {
+    let h = `<div class="kicker">${esc(a.k)}</div><h2>${esc(a.t)}</h2>`;
+    if (a.steps) h += "<ol>" + a.steps.map((s) => `<li>${s}</li>`).join("") + "</ol>";
+    if (a.lay) h += '<dl class="lay">' + a.lay.map((r) => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("") + "</dl>";
+    if (a.cmd) h += `<div class="cmd"><pre>${esc(a.cmd)}</pre><button type="button">Copiar</button></div>`;
+    if (a.tip) h += `<p class="tip">${a.tip}</p>`;
+    h += '<div class="leyenda"><span style="--c:#ffcf4a">control a usar</span><span style="--c:#43c05a">verde = escala / activo</span><span style="--c:#e2463d">rojo = suena / modo</span><span style="--c:#f2df3a">amarillo = LED encendido</span></div>';
+    card.innerHTML = h;
+    const b = card.querySelector(".cmd button");
+    if (b) b.onclick = () => navigator.clipboard.writeText(a.cmd).then(() => { b.textContent = "Copiado"; setTimeout(() => (b.textContent = "Copiar"), 1400); });
+    pintar(a.hl, a.leds);
+  }
+  function elegirAct(cat, i) {
+    [...acts.children].forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+    ficha(cat.acts[i]);
+  }
+  function elegirCat(id) {
+    const cat = CATS.find((c) => c.id === id);
+    [...cats.children].forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
+    acts.innerHTML = "";
+    cat.acts.forEach((a, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = a.t; b.onclick = () => elegirAct(cat, i); acts.appendChild(b); });
+    elegirAct(cat, 0);
+    try { history.replaceState(null, "", "#" + id); } catch (e) {}
+  }
+  CATS.forEach((c) => { const b = document.createElement("button"); b.type = "button"; b.textContent = c.n; b.dataset.id = c.id; b.onclick = () => elegirCat(c.id); cats.appendChild(b); });
+
+  function tocar(id) {
+    [...acts.children].forEach((b) => b.setAttribute("aria-pressed", "false"));
+    const c = C[id];
+    let a;
+    if (id.startsWith("k") && NOTAS.includes(id.slice(1))) {
+      const n = id.slice(1);
+      a = { k: "Tecla", t: "Tecla " + n, lay: [
+        ["Keys", "Un paso con la nota " + n + "."], ["Scale Edit", "Corta = " + n + " en la escala sí/no · larga = preferida."],
+        ["Transpose", "+" + NOTAS.indexOf(n) + " semitonos."], ["Input Range", RANGO[n]],
+        ["Sin LED", MODOS[n] ? "Modo " + MODOS[n] + "." : "—"], ["Tras S1 / S2 / Record", "Ranura " + (NOTAS.indexOf(n) + 1) + "."]] };
+      const l = {}; l["l" + n] = "red"; a.hl = {}; a.hl[id] = 1; a.leds = l;
+    } else if (id.startsWith("l") && NOTAS.includes(id.slice(1))) {
+      a = { k: "LED", t: "LED de " + id.slice(1), steps: ["Verde = la nota está en la escala (parpadea = preferida).", "Rojo = la nota que suena, o el modo activo si no hay LED de KEYBOARD.", "Con Input Range: verde = ajuste activo."], hl: { [id]: 1 }, leds: { [id]: "green" } };
+    } else if (/^(k_|s_|oct)/.test(id)) {
+      const n = { k_keys: "grabar paso a paso", k_scale: "editar la escala (al encender)", k_trans: "transponer con las teclas", k_range: "ajustes impresos junto a las teclas", s_notes: "notas / probabilidad / patrón / intervalo", s_porta: "portamento hasta 2 s/oct", s_trans: "transposición −12…+12", s_oct: "octava −2…+2", s_range: "octavas del slider (Cuantizador+) o Longitud 2-32" }[id] || "octava de salida";
+      a = { k: "LED", t: c.label || "Octave " + id.slice(3), steps: ["Encendido = " + n + "."], hl: { [id]: 1 }, leds: { [id]: "on" } };
+    } else {
+      a = { k: "Control", t: c.label, steps: [INFO[id] || ""], hl: { [id]: 1 }, leds: {} };
+    }
+    ficha(a);
+  }
+  for (const id in C) {
+    C[id].g.addEventListener("click", () => tocar(id));
+    C[id].g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tocar(id); } });
+  }
+  const h = location.hash.slice(1);
+  elegirCat(CATS.some((c) => c.id === h) ? h : "basico");
 })();
 </script>
 </body>
