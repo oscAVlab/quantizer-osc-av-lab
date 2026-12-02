@@ -1,0 +1,2 @@
+# Lo que se copia al sitio del manual
+docs

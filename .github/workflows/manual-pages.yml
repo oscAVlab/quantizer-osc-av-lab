@@ -1,0 +1,44 @@
+# Publica el manual de uso interactivo en GitHub Pages.
+# Una sola vez: Settings > Pages > Build and deployment > Source = "GitHub Actions".
+name: Manual en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Armar el sitio (manual/ + lo listado en manual/incluir.txt)
+        run: |
+          mkdir -p _site
+          cp -r manual/. _site/
+          if [ -f manual/incluir.txt ]; then
+            grep -v '^\s*#' manual/incluir.txt | while read -r p; do
+              [ -z "$p" ] && continue
+              mkdir -p "_site/$(dirname "$p")"
+              cp -r "$p" "_site/$p"
+            done
+          fi
+          rm -f _site/incluir.txt
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

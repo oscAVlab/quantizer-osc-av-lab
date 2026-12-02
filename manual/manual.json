@@ -1,0 +1,11 @@
+{
+  "titulo": "QuantiZer osc[AV]lab",
+  "subtitulo": "Firmware · Tiptop QuantiZer",
+  "version": "v0.6.2",
+  "repo": "https://github.com/oscAVlab/quantizer-osc-av-lab",
+  "rama": "main",
+  "docs": [
+    { "id": "manual", "titulo": "Manual de uso", "archivo": "docs/MANUAL-v0.6.2.md" },
+    { "id": "hardware", "titulo": "Mapa del hardware", "archivo": "docs/mapa-hardware.md" }
+  ]
+}
