@@ -77,6 +77,7 @@ footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; display: fl
     <div class="panelbox">
       <svg id="panel" viewBox="0 0 300 750" role="img" aria-label="Panel del QuantiZer"></svg>
       <p class="panelnote">Los nombres a la izquierda de las teclas (Save, Load, Trig…) sólo valen con el LED <b>Input Range</b> de KEYBOARD.</p>
+      <div class="cz-ctl"><button type="button" id="czbtn" aria-pressed="false">Poner cintas</button></div>
     </div>
     <div class="side">
       <div class="acts" id="acts"></div>
@@ -85,6 +86,120 @@ footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; display: fl
   </div>
   <footer><span>osc[AV]lab · QuantiZer multimodo</span><span>ž</span></footer>
 </div>
+<style id="cintas-osc">
+/* Poner cintas: cintas sobre el panel + lista con texto exacto (osc[AV]lab, paleta V_2026) */
+.cz-ctl { display: flex; justify-content: center; margin-top: 10px; }
+.cz-ctl button, .cz-copy button { font: 600 13px/1 "Chakra Petch", "Space Grotesk", system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; background: #00B3A4; color: #0D0D0C; border: 1px solid #00B3A4; border-radius: 4px; padding: 10px 14px; cursor: pointer; }
+.cz-ctl button[aria-pressed="true"] { background: transparent; color: inherit; border-color: #7A766D; }
+.cz-ctl button:focus-visible, .cz-copy button:focus-visible, .cz-list input:focus-visible { outline: 2px solid #00B3A4; outline-offset: 2px; }
+.cz-tape { transform-box: fill-box; transform-origin: center; transform: rotate(var(--rot, 0deg)); }
+.cz-tape.drop { animation: czIn .45s cubic-bezier(.2, .9, .3, 1.2) both; }
+.cz-tape.hot rect { stroke: #00B3A4; stroke-width: 2.5; }
+@keyframes czIn { from { transform: translateY(-40px) rotate(-14deg) scale(1.3); opacity: 0; } to { transform: rotate(var(--rot, 0deg)); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cz-tape.drop { animation: none; } }
+.cz-prog { font-size: 13px; opacity: .8; margin: 10px 0 0; }
+.cz-list { display: grid; gap: 18px; margin-top: 12px; }
+.cz-list h3 { font: 600 12px/1.3 "Chakra Petch", "Space Grotesk", system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; opacity: .75; margin: 0 0 8px; }
+.cz-list ul { list-style: none; padding: 0 !important; margin: 0 !important; display: grid !important; gap: 8px; }
+.cz-list li { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 4px 12px; align-items: start; padding: 8px 10px; border: 1px solid rgba(127, 127, 127, .3); border-radius: 6px; }
+.cz-list li.hot { border-color: #00B3A4; }
+.cz-lbl { font: 700 14px/1 "IBM Plex Sans", system-ui, sans-serif; padding: 6px 10px; border-radius: 2px; white-space: nowrap; box-shadow: 0 1px 0 rgba(0, 0, 0, .35); max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.cz-txt { font-size: 13.5px; display: grid; gap: 2px; min-width: 0; }
+.cz-txt b { font-weight: 600; }
+.cz-txt span { opacity: .72; }
+.cz-ok { grid-column: 2; font-size: 12.5px; display: flex; gap: 6px; align-items: center; opacity: .85; cursor: pointer; }
+@media (max-width: 480px) { .cz-list li { grid-template-columns: minmax(0, 1fr); } .cz-ok { grid-column: 1; } }
+.cz-note { font-size: 13px; opacity: .75; margin: 14px 0 0; }
+.cz-copy { display: flex; gap: 8px; align-items: flex-start; margin-top: 8px; }
+.cz-copy pre { margin: 0; flex: 1; min-width: 0; overflow-x: auto; background: #0D0D0C; color: #A8E6DF; border: 1px solid rgba(127, 127, 127, .35); border-radius: 4px; padding: 10px; font: 12.5px/1.45 ui-monospace, Menlo, monospace; white-space: pre; }
+.cz-copy button { padding: 9px 10px; font-size: 12px; }
+</style>
+<script>
+/* oscCintas({ id, svg, buttons, groups, font, note }) -> { set(on, animar), html(), bind(contenedor) }
+   groups: [{ name, fill, ink, list: [[x, y, "TEXTO", "dónde", "qué hace"], ...] }]  (x null = solo en la lista) */
+window.oscCintas = function (cfg) {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg", key = "osc-cintas:" + cfg.id, fs = cfg.font || 7;
+  let on = false, layer = null, done = {};
+  try { done = JSON.parse(localStorage.getItem(key) || "{}") || {}; } catch (e) { done = {}; }
+  const mk = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const total = cfg.groups.reduce((n, G) => n + G.list.length, 0);
+  function draw(anim) {
+    if (layer) layer.remove();
+    layer = null;
+    if (!on || !cfg.svg) return;
+    layer = mk("g", { class: "cz-layer" }, cfg.svg);
+    let k = 0;
+    cfg.groups.forEach((G, gi) => G.list.forEach((r, i) => {
+      const [x, y, txt] = r, f = r[5] || fs;
+      if (x == null) return;
+      const w = txt.length * f * .64 + 8, h = f + 4;
+      const g = mk("g", { class: "cz-tape" + (anim ? " drop" : ""), "data-cz": gi + "-" + i }, layer);
+      g.style.setProperty("--rot", ((((k * 37) % 5) - 2) * .6) + "deg");
+      g.style.animationDelay = (k * 55) + "ms";
+      mk("rect", { x: x - w / 2, y: y - h / 2, width: w, height: h, rx: 1, fill: G.fill, stroke: "rgba(0,0,0,.4)", "stroke-width": .5 }, g);
+      const t = mk("text", { x: x, y: y + f * .36, "text-anchor": "middle", fill: G.ink, "font-family": "IBM Plex Sans, system-ui, sans-serif", "font-weight": 700, "font-size": f }, g);
+      t.textContent = txt;
+      k++;
+    }));
+  }
+  function set(v, anim) {
+    on = !!v;
+    (cfg.buttons || []).forEach((b) => { if (!b) return; b.setAttribute("aria-pressed", on ? "true" : "false"); b.textContent = on ? "Quitar cintas" : "Poner cintas"; });
+    draw(anim);
+  }
+  (cfg.buttons || []).forEach((b) => b && b.addEventListener("click", () => set(!on, true)));
+  function html() {
+    let h = '<p class="cz-prog" data-cz-prog></p><div class="cz-list">';
+    cfg.groups.forEach((G, gi) => {
+      h += `<div><h3>${esc(G.name)}</h3><ul>`;
+      G.list.forEach((r, i) => {
+        const id = gi + "-" + i;
+        h += `<li data-cz="${id}"><span class="cz-lbl" style="background:${G.fill};color:${G.ink}">${esc(r[2])}</span>` +
+          `<div class="cz-txt"><b>${esc(r[3])}</b><span>${esc(r[4] || "")}</span></div>` +
+          `<label class="cz-ok"><input type="checkbox" data-cz-ok="${id}"${done[id] ? " checked" : ""}> pegada</label></li>`;
+      });
+      h += "</ul></div>";
+    });
+    h += "</div>";
+    const all = cfg.groups.map((G) => G.list.map((r) => r[2]).join("\n")).join("\n");
+    h += `<p class="cz-note">${esc(cfg.note || "Una cinta por línea, en negrita, para la etiquetadora (9 o 12 mm).")}</p>`;
+    h += `<div class="cz-copy"><pre>${esc(all)}</pre><button type="button" data-cz-copy>Copiar textos</button></div>`;
+    return h;
+  }
+  function bind(root) {
+    const prog = root.querySelector("[data-cz-prog]");
+    const upd = () => { if (prog) prog.textContent = Object.keys(done).filter((k) => done[k]).length + " de " + total + " cintas pegadas"; };
+    upd();
+    root.querySelectorAll("[data-cz-ok]").forEach((cb) => cb.addEventListener("change", () => {
+      done[cb.dataset.czOk] = cb.checked;
+      try { localStorage.setItem(key, JSON.stringify(done)); } catch (e) {}
+      upd();
+    }));
+    root.querySelectorAll("li[data-cz]").forEach((li) => {
+      const hot = (v) => {
+        li.classList.toggle("hot", v);
+        const t = layer && layer.querySelector(`[data-cz="${li.dataset.cz}"]`);
+        if (t) t.classList.toggle("hot", v);
+      };
+      li.addEventListener("mouseenter", () => hot(true));
+      li.addEventListener("mouseleave", () => hot(false));
+      li.addEventListener("focusin", () => hot(true));
+      li.addEventListener("focusout", () => hot(false));
+    });
+    const b = root.querySelector("[data-cz-copy]");
+    if (b) b.addEventListener("click", () => {
+      const pre = b.previousElementSibling;
+      const ok = () => { b.textContent = "Copiado"; setTimeout(() => (b.textContent = "Copiar textos"), 1500); };
+      const sel = () => { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Seleccionado"; };
+      try { navigator.clipboard.writeText(pre.textContent).then(ok, sel); } catch (e) { sel(); }
+    });
+  }
+  return { set, html, bind, get on() { return on; } };
+};
+</script>
+
 <script>
 (() => {
   const NS = "http://www.w3.org/2000/svg";
@@ -167,7 +282,7 @@ footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; display: fl
   led("s_oct", 24, 658, "Octave", 38, "#d9d6a3");
   led("s_range", 24, 687, "Input Range", 38, "#d9d6a3");
   txt(180, 58, "Octave");
-  [5,4,3,2,1].forEach((n, i) => { const y = [84,112,148,180,210][i]; txt(168, y + 3, String(n)); led("oct" + n, 182, y, "", 0, "#d9d6a3"); });
+  [5,4,3,2,1].forEach((n, i) => { const y = [82,118,149,184,217][i]; txt(168, y + 3, String(n)); led("oct" + n, 175, y, "", 0, "#d9d6a3"); });
   boton("s1", 175, 271, "S1", 175, 255);
   boton("s2", 175, 315, "S2", 175, 299);
   // slider
@@ -183,6 +298,11 @@ footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; display: fl
     boton("k" + n, 270, KY[i], "", 0, 0);
     C["k" + n].label = "Tecla " + n;
   });
+
+  for (const id in C) if (C[id].c) { C[id].base = "transparent"; C[id].c.setAttribute("fill", "transparent"); C[id].c.setAttribute("stroke", "none"); }
+
+  // ---------- cintas ----------
+  const CZ = oscCintas({ id: "quantizer", svg, buttons: [document.getElementById("czbtn")], groups: [{"name": "Cinta de firma", "fill": "#F4F1EA", "ink": "#0D0D0C", "list": [[166, 23, "ž", "sobre la Z de QuantiZer (queda quantižer)", "firma osc[AV]lab", 13]]}, {"name": "Blancas: funciones nuevas", "fill": "#F4F1EA", "ink": "#0D0D0C", "list": [[131, 306, "FRASES B", "debajo de Record", "banco 2 de 12 frases: toque + nota = tocar · mantener + nota = guardar"], [175, 334, "FRASES A", "debajo de S2", "banco 1 de 12 frases (igual que Record)"], [30, 304, "DESHACER", "debajo de Reset", "toque = paso 1 · mantener = deshacer (hasta 8 veces)"], [33, 350, "LIGA (KEYS)", "debajo de Force 0V", "grabando paso a paso (LED Keys) = paso ligado"], [95, 413, "PASO A PASO", "junto al LED Keys", "KEYBOARD en Keys: cada tecla es un paso (hasta 32)"], [100, 571, "PROB · PATRÓN", "junto al LED Notes", "Turing, Variaciones y Markov: probabilidad · Arp: patrón · Armonizador: intervalo"], [118, 687, "LARGO", "junto al LED Input Range del SLIDER", "fuera de Cuantizador+: longitud 2-32 pasos"]]}, {"name": "Turquesa: modos (KEYBOARD sin LED)", "fill": "#00B3A4", "ink": "#0D0D0C", "list": [[75, 394, "SIN LED = MODOS", "debajo de KEYBOARD", "aprieta KEYBOARD hasta que no quede LED: las teclas eligen el modo"], [246, 699, "CUANT+", "en la tecla C, bajo el botón", "Cuantizador+"], [246, 643, "TURING", "en la tecla Db", "Turing"], [246, 587, "VARIAC", "en la tecla D", "Variaciones"], [246, 534, "ARP", "en la tecla Eb", "Arpegiador"], [246, 479, "ARMON", "en la tecla E", "Armonizador"], [246, 424, "MARKOV", "en la tecla F", "Markov"]]}], note: "Una cinta por línea, en negrita (etiquetadora de 9 mm; las de las teclas, de 6 mm si tienes). Los nombres impresos del panel siguen valiendo con Input Range." });
 
   // ---------- estados ----------
   const COL = { on: "#f2df3a", green: "#43c05a", red: "#e2463d", off: null };
@@ -263,6 +383,10 @@ footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; display: fl
       T({ t: "Guardar escalas y ajustes", k: "Presets", hl: { s1: 1, keyboard: 1, kB: 1, kBb: 1 }, leds: { k_range: "on", lB: "green" }, steps: ["<b>S1</b> + nota (elige la ranura).", "KEYBOARD a <b>Scale Edit</b> y edita la escala.", "KEYBOARD a <b>Input Range</b> y toca <b>B = Save</b>.", "<b>Bb = Load</b> vuelve a lo guardado."] }),
       T({ t: "Volver a una frase", k: "Presets", hl: { s2: 1, record: 1, kC: 1 }, leds: { ledrec: "red:blink" }, steps: ["Toca S2 o Record (sin mantener).", "Toca la nota: suena con el reloj.", "Otro toque = parar."], tip: "Al encender se carga todo salvo Transpose y Octave, que arrancan en 0." }),
     ]},
+    { id: "cintas", n: "Poner cintas", acts: [
+      T({ t: "Dónde va cada cinta", k: "Cintas", hl: {}, leds: {}, cintas: 1,
+        steps: ["Las cintas caen sobre el panel donde van (botón «Poner cintas» bajo el dibujo).", "Blancas: lo que cambió de los botones y LEDs. Turquesa: qué modo elige cada tecla cuando KEYBOARD no tiene LED.", "Marca cada una al pegarla; queda guardado en este navegador."] }),
+    ]},
     { id: "leds", n: "LEDs", acts: [
       T({ t: "Qué dice cada LED", k: "LEDs", hl: {}, leds: Object.assign({ lC: "green:blink", lG: "red", oct3: "on", ledmaj: "on", ledrec: "red" }, { lD: "green", lE: "green", lF: "green", lA: "green", lB: "green" }),
         lay: [["Teclas verde", "Nota de la escala (parpadea = preferida)."], ["Tecla roja", "Nota que suena (o el modo, sin LED de KEYBOARD)."], ["Octave 1-5", "Octava de salida."], ["Major / Minor", "Tipo de escala. Parpadea Major = escala de S1; parpadea Minor = suena una frase de S2."], ["Rojo junto a Clear", "Record: fijo grabando, parpadea tocando."]] }),
@@ -303,11 +427,13 @@ footer { margin-top: 28px; color: var(--ink-dim); font-size: 12.5px; display: fl
     if (a.lay) h += '<dl class="lay">' + a.lay.map((r) => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("") + "</dl>";
     if (a.cmd) h += `<div class="cmd"><pre>${esc(a.cmd)}</pre><button type="button">Copiar</button></div>`;
     if (a.tip) h += `<p class="tip">${a.tip}</p>`;
+    if (a.cintas) h += CZ.html();
     h += '<div class="leyenda"><span style="--c:#ffcf4a">control a usar</span><span style="--c:#43c05a">verde = escala / activo</span><span style="--c:#e2463d">rojo = suena / modo</span><span style="--c:#f2df3a">amarillo = LED encendido</span></div>';
     card.innerHTML = h;
     const b = card.querySelector(".cmd button");
     if (b) b.onclick = () => navigator.clipboard.writeText(a.cmd).then(() => { b.textContent = "Copiado"; setTimeout(() => (b.textContent = "Copiar"), 1400); });
     pintar(a.hl, a.leds);
+    if (a.cintas) { CZ.bind(card); CZ.set(true, true); }
   }
   function elegirAct(cat, i) {
     [...acts.children].forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
